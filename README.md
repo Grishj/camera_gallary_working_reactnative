@@ -1,97 +1,175 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Camera Media Picker in React Native
 
-# Getting Started
+This guide demonstrates how to implement image picking from the device's gallery and camera using the `react-native-image-picker` library in a React Native application.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Prerequisites
 
-## Step 1: Start Metro
+- React Native project set up
+- Basic knowledge of React Native components and state management
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Step 1: Install react-native-image-picker
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+First, install the `react-native-image-picker` library. Open your terminal and navigate to your project directory, then run:
 
-```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+```bash
+npm install react-native-image-picker
+# or
+yarn add react-native-image-picker
 ```
 
-## Step 2: Build and run your app
+For iOS, you also need to install the CocoaPods dependencies. Navigate to the iOS directory and run:
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+```bash
+cd ios
+pod install
+cd ..
+```
+
+This installs the necessary native dependencies for iOS.
+
+## Step 2: Configure Permissions
+
+To access the device's camera and photo library, configure the required permissions for each platform.
 
 ### Android
 
-```sh
-# Using npm
-npm run android
+Open `android/app/src/main/AndroidManifest.xml` and add the following permissions inside the `<manifest>` tag:
 
-# OR using Yarn
-yarn android
+```xml
+<uses-permission android:name="android.permission.CAMERA" />
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
 ```
+
+These permissions allow the app to access the camera and read/write external storage for image handling.
 
 ### iOS
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+Open `ios/camera_media/Info.plist` and add the following keys inside the `<dict>` tag:
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
+```xml
+<key>NSCameraUsageDescription</key>
+<string>This app needs access to the camera to take photos.</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>This app needs access to the photo library to select photos.</string>
 ```
 
-Then, and every time you update your native dependencies, run:
+These descriptions explain to users why the app needs camera and photo library access.
 
-```sh
-bundle exec pod install
+## Step 3: Import the Library
+
+In your React Native component file (e.g., `App.tsx` or a specific screen), import the necessary functions:
+
+```javascript
+import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+This imports `launchImageLibrary` for gallery access and `launchCamera` for camera access.
 
-```sh
-# Using npm
-npm run ios
+## Step 4: Implement Gallery Image Picker
 
-# OR using Yarn
-yarn ios
+Create a function to handle image selection from the gallery:
+
+```javascript
+const openImagePicker = () => {
+  const options = {
+    mediaType: 'photo',
+    includeBase64: false,
+    maxHeight: 2000,
+    maxWidth: 2000,
+  };
+
+  launchImageLibrary(options, response => {
+    if (response.didCancel) {
+      console.log('User cancelled image picker');
+    } else if (response.error) {
+      console.log('ImagePicker Error: ', response.error);
+    } else {
+      const source = { uri: response.uri };
+      setSelectedImage(source); // Assuming you have a state variable for the selected image
+    }
+  });
+};
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+**Explanation:**
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+- `options` object configures the picker: selects photos only, excludes base64 data, limits image size to 2000x2000 pixels.
+- `launchImageLibrary` opens the device's photo library.
+- The callback handles three cases: cancellation, error, or successful selection.
+- On success, it extracts the image URI and updates the component's state.
 
-## Step 3: Modify your app
+## Step 5: Implement Camera Image Picker
 
-Now that you have successfully run the app, let's make changes!
+Create a function to capture images using the camera:
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+```javascript
+const openCamera = () => {
+  const options = {
+    mediaType: 'photo',
+    includeBase64: false,
+    maxHeight: 2000,
+    maxWidth: 2000,
+  };
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+  launchCamera(options, response => {
+    if (response.didCancel) {
+      console.log('User cancelled camera');
+    } else if (response.error) {
+      console.log('Camera Error: ', response.error);
+    } else {
+      const source = { uri: response.uri };
+      setSelectedImage(source); // Assuming you have a state variable for the selected image
+    }
+  });
+};
+```
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+**Explanation:**
 
-## Congratulations! :tada:
+- Similar to the gallery picker, but uses `launchCamera` to open the device's camera.
+- Same options for media type and size limits.
+- Callback handles cancellation, errors, and successful capture, updating the state with the captured image URI.
 
-You've successfully run and modified your React Native App. :partying_face:
+## Step 6: Trigger the Image Picker
 
-### Now what?
+In your component's render method, add buttons to trigger the pickers:
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+```javascript
+import React, { useState } from 'react';
+import { View, Button, Image } from 'react-native';
 
-# Troubleshooting
+const App = () => {
+  const [selectedImage, setSelectedImage] = useState(null);
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <Button title="Pick from Gallery" onPress={openImagePicker} />
+      <Button title="Take Photo" onPress={openCamera} />
+      {selectedImage && (
+        <Image
+          source={selectedImage}
+          style={{ width: 200, height: 200, marginTop: 20 }}
+        />
+      )}
+    </View>
+  );
+};
 
-# Learn More
+export default App;
+```
 
-To learn more about React Native, take a look at the following resources:
+**Explanation:**
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- Uses React hooks (`useState`) to manage the selected image state.
+- Two buttons: one for gallery, one for camera.
+- Conditionally renders an `Image` component to display the selected/captured image.
+- When a button is pressed, it calls the respective picker function.
+
+## Additional Notes
+
+- Always handle permissions properly to avoid app crashes.
+- Test on both iOS and Android devices/emulators.
+- For more advanced features, refer to the [react-native-image-picker documentation](https://github.com/react-native-image-picker/react-native-image-picker).
+
+This implementation provides a basic image picker functionality. You can extend it with features like multiple selection, video support, or custom UI.
