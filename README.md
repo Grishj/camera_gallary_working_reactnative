@@ -173,3 +173,91 @@ export default App;
 - For more advanced features, refer to the [react-native-image-picker documentation](https://github.com/react-native-image-picker/react-native-image-picker).
 
 This implementation provides a basic image picker functionality. You can extend it with features like multiple selection, video support, or custom UI.
+
+Note
+
+# Creating Debug APK for Sharing
+
+Follow these steps to generate a debug APK in React Native CLI.
+
+## Step 1: Open Terminal
+
+Open terminal inside the project folder.
+
+---
+
+## Step 2: Navigate to Android Folder
+
+```bash
+cd android
+```
+
+---
+
+## Step 3: Generate Debug APK
+
+### For Windows PowerShell
+
+```bash
+./gradlew assembleRelease
+```
+
+### For CMD
+
+```bash
+gradlew assembleRelease
+```
+
+### For macOS/Linux
+
+```bash
+./gradlew assembleRelease
+```
+
+---
+
+## Step 4: Wait for Build Completion
+
+After successful build, you will see:
+
+```text
+BUILD SUCCESSFUL
+```
+
+---
+
+## Step 5: Locate APK File
+
+APK file will be generated at:
+
+```text
+android/app/build/outputs/apk/release/app-release.apk
+```
+
+---
+
+## Step 6: Share APK
+
+You can now share:
+
+```text
+app-release.apk
+```
+
+with others for testing.
+
+---
+
+## Optional: Clean Build
+
+If any build error occurs, run:
+
+```bash
+.\gradlew clean
+```
+
+Then rebuild again:
+
+```bash
+./gradlew assembleRelease
+```
